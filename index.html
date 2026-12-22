@@ -1682,8 +1682,8 @@ function initBg(){
  const red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;let t0=performance.now(),raf=0;
  function frame(t){raf=0;if(host.classList.contains('off')||document.hidden)return;const vw=innerWidth,vh=innerHeight,k=(t-t0)/1000;
   const base=Math.max(vw/(W*0.72),vh/(H*0.72),0.9),sc=base*(red?1.05:1.05+0.10*Math.sin(k*0.045));
-  const ax=red?0:Math.sin(k*0.031)*W*0.10,ay=red?0:Math.cos(k*0.023)*H*0.09;
-  g.style.transform='translate('+(vw*0.5-(cx+ax)*sc)+'px,'+(vh*0.5-(cy+ay)*sc)+'px) scale('+sc+')';
+  const ax=red?0:Math.sin(k*0.031)*W*0.06,ay=red?0:Math.cos(k*0.023)*H*0.025,py=vw>760?Math.max(70,vh*0.14):vh*0.08;
+  g.style.transform='translate('+(vw*0.5-(cx+ax)*sc)+'px,'+(py-(cy+ay)*sc)+'px) scale('+sc+')';
   if(!red)raf=requestAnimationFrame(frame);}
  const go=()=>{if(!raf)raf=requestAnimationFrame(frame);};
  new MutationObserver(go).observe(host,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',go);addEventListener('resize',go);go();
