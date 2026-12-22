@@ -316,31 +316,24 @@ let WV=[];function loadV(){try{WV=speechSynthesis.getVoices()}catch(e){WV=[]}}tr
 function pickWeb(lang){const L=WV.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(VOICE.name){const v=L.find(v=>v.name===VOICE.name);if(v)return v}
   const F=/mouna|salma|zariyah|hoda|amany|laila|layla|fatima|rana|sana|iman|noura|reem|amina|denise|eloise|vivienne|brigitte|hortense|julie|celeste|coralie|am[ée]lie|audrey|google fran|female|femme/i,M=/henri|paul|jamal|hamed|thomas|claude|daniel|r[ée]my|maged|shakir|\bmale\b/i,nat=v=>/natural|online|neural|premium|enhanced/i.test(v.name)?1:0;
   return L.slice().sort((a,b)=>((F.test(b.name)?4:0)+nat(b)*2-(M.test(b.name)?5:0))-((F.test(a.name)?4:0)+nat(a)*2-(M.test(a.name)?5:0)))[0]||null}
-function webSpeak(text,lang){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);const v=pickWeb(lang);if(v)u.voice=v;u.lang=v?v.lang:(lang==='ar'?'ar-MA':'fr-FR');u.rate=v&&/natural|online|neural/i.test(v.name)?1:0.95;u.pitch=1.05;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,Math.min(30000,text.length*110+2000))}catch(e){res()}})}
+function webSpeak(text,lang){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,Math.min(30000,text.length*110+2000))}catch(e){res()}})}
+function latDar(t){return String(t).replace(/7/g,'h').replace(/3/g,'a').replace(/9/g,'q').replace(/2/g,'').replace(/\bw\b/g,'ou').replace(/\bdyal\b/g,'dial').replace(/\bl-/g,'l').replace(/\s+/g,' ').trim();}
 async function speak(fr,dar){
   if(VOICE.lang==='off')return;
-  let isAr=VOICE.lang==='dar'&&dar;
-  if(isAr&&!pickWeb('ar')&&!(window.claude&&window.claude.use)){if(!speak.w){speak.w=1;note('info','Aucune voix arabe dans ce navigateur : ouvrez le site dans Microsoft Edge pour la voix Darija (Mouna). En attendant, l’assistante parle en français.');}isAr=false;}
-  const text=isAr?dar:frSpeech(fr), lang=isAr?'ar':'fr';
-  if(VOICE.eng==='claude'&&!(isAr&&pickWeb('ar'))){
-    try{if(TTS===null){const c=window.claude;TTS=c&&c.use?await Promise.race([c.use('tts'),sleep(4000).then(()=>undefined)]):undefined;if(TTS===undefined)TTS=null;else TTS=TTS||false}}catch(e){TTS=false}
-    if(TTS){try{await Promise.race([TTS.speak(text,{voice:VOICE.cv,language:lang,rate:1}),sleep(Math.min(40000,text.length*120+3000))]);return}catch(e){}}
-  }
-  await webSpeak(text,lang);
+  const isD=VOICE.lang==='dar'&&dar;
+  await webSpeak(isD?frSpeech(latDar(dar)):frSpeech(fr),'fr');
 }
 function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}try{TTS&&TTS.stop()}catch(e){}}
 function voicePick(){
-  loadV();const fr=WV.filter(v=>/^fr/i.test(v.lang)),ar=WV.filter(v=>/^ar/i.test(v.lang));
+  const SX=window.SEWSV?SEWSV.sex():'f',ok=window.SEWSV&&SEWSV.ok();
   modal(`<h2>Voix de l’assistante</h2>
-   <label>Langue<select id="vl"><option value="fr">Français</option><option value="dar">Darija marocaine (termes techniques en français)</option><option value="off">Muet (texte seulement)</option></select></label>
-   <label>Moteur<select id="ve"><option value="claude">Voix Claude</option><option value="web">Voix du navigateur</option></select></label>
-   <label>Voix Claude<select id="vc">${['rounded','buttery','glassy','airy'].map(v=>`<option>${v}</option>`).join('')}</select></label>
-   <label>Voix du navigateur<select id="vn"><option value="">Automatique (voix féminine naturelle si disponible)</option>${fr.concat(ar).map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
-   <p class="mut">${ar.length?'Voix arabe disponible : la Darija sera lue par le navigateur.':'Aucune voix arabe dans ce navigateur : pour la Darija, ouvrez la page dans Microsoft Edge (voix « Mouna Online (Natural) », arabe du Maroc).'}</p>
-   <div class="row"><button class="b2" onclick="saveVoice();speak('Bonjour, je suis votre assistant de consignation.','مرحبا، أنا المساعدة ديالك ف الكونسينياسيون.')">Tester</button><button class="b1" onclick="saveVoice();closeModal()">Enregistrer</button></div>`);
-  $('#vl').value=VOICE.lang;$('#ve').value=VOICE.eng;$('#vc').value=VOICE.cv;$('#vn').value=VOICE.name;
+   <label>Langue<select id="vl"><option value="fr">Français</option><option value="dar">Darija (noms des organes en français)</option><option value="off">Muet (texte seulement)</option></select></label>
+   <label>Voix Google français<select id="vx"><option value="f">♀ Femme</option><option value="m">♂ Homme</option></select></label>
+   <p class="mut">${ok?'Voix utilisée : '+esc(SEWSV.label()):'La voix « Google français » n’existe pas dans ce navigateur : ouvrez le site dans Google Chrome (PC ou Android).'}</p>
+   <div class="row"><button class="b2" onclick="saveVoice();speak('Bonjour, je suis votre assistante de consignation.','Salam, ana l’assistante dialek f la consignation.')">Tester</button><button class="b1" onclick="saveVoice();closeModal()">Enregistrer</button></div>`);
+  $('#vl').value=VOICE.lang;$('#vx').value=SX;
 }
-function saveVoice(){VOICE.lang=$('#vl').value;VOICE.eng=$('#ve').value;VOICE.cv=$('#vc').value;VOICE.name=$('#vn').value;LS.set('voice2',VOICE)}
+function saveVoice(){VOICE.lang=$('#vl').value;if(window.SEWSV)SEWSV.set($('#vx').value);LS.set('voice2',VOICE)}
 
 /* ====== assistant ====== */
 let HELP=false, STOP=false;
@@ -351,7 +344,7 @@ function hStopUI(on){HELP=on;$('#bStop').hidden=!on;$('#bHelp').disabled=on;$('#
 function stopHelp(){STOP=true;stopSpeak();if(document.querySelector('#bStop'))hStopUI(false)}
 async function helpEpi(){epiOpen();await sleep(300);const dom=EX.dom;
   for(const e of EPI){const r=e[3][dom],cb=$('#epi-'+e[0]+' input');if(!cb||STOP)continue;const want=r==='req';if(cb.checked!==want){await moveTo(cb.parentNode);cb.checked=want;cb.parentNode.classList.toggle('on',want)}}
-  await speak('Je vérifie mes équipements : casque avec écran facial, vêtement ignifugé, gants isolants, '+(dom==='ht'?'perche détectrice, perche de manœuvre et malte C C portable.':'vérificateur d’absence de tension B T et outils isolés.'),'كنتأكد من الإيبي ي ديالي : الكاسك، الگانتو إيزولون، و '+(dom==='ht'?'لابيرش و المالت سي سي.':'في آ تي بي تي.'));
+  await speak('Je vérifie mes équipements : casque avec écran facial, vêtement ignifugé, gants isolants, '+(dom==='ht'?'perche détectrice, perche de manœuvre et malte C C portable.':'vérificateur d’absence de tension B T et outils isolés.'),'Kant2akked men les EPI diali : le casque, les gants isolants, ou '+(dom==='ht'?'la perche ou la MALT CC.':'le VAT BT.'));
   await moveTo($('#epiOk'));epiCheck()}
 async function fillDoc(a){
   const p=persons();
@@ -366,7 +359,7 @@ async function helpOne(){
   if(!ST.epi){if(!$('#modal').hidden)closeModal();await helpEpi();if(STOP)return false;await sleep(300)}
   if(!$('#modal').hidden)closeModal();
   const s=EX.steps[ST.cur],dz=darija(s);
-  const sp=speak(s.t+'. '+s.w,dz.ar);
+  const sp=speak(s.t+'. '+s.w,dz.txt);
   note('info',(VOICE.lang==='dar'?'🗣 '+dz.txt+' — ':'Assistant : ')+s.t);
   if(s.d==='*'){await moveTo($('#g-'+s.a));if(STOP)return false;tryAct('*',s.a)}
   else{await moveTo($('#hs-'+s.d));if(STOP)return false;openMenu(s.d);await sleep(400);const b=$(`#sheet .abtn[data-a="${s.a}"]`);await moveTo(b);if(STOP)return false;b.click()}
