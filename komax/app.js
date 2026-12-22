@@ -294,24 +294,11 @@ function openCor(){
 }
 
 /* ====== voix ====== */
-const VOICE=Object.assign({lang:'dar',eng:'web',name:'',cv:'airy'},LS.get('voice2',{}));
-const LET={A:'آ',B:'بي',C:'سي',D:'دي',E:'أُو',F:'إيف',G:'جي',H:'آش',I:'إي',J:'جي',K:'كا',L:'إيل',M:'إيم',N:'إين',O:'أو',P:'بي',Q:'كي',R:'إير',S:'إيس',T:'تي',U:'يو',V:'في',W:'دوبل في',X:'إيكس',Y:'إيغريك',Z:'زيد'};
+const VOICE=Object.assign({lang:'fr',eng:'web',name:'',cv:'airy'},LS.get('voice2',{}));if(VOICE.lang==='dar')VOICE.lang='fr';
 function frSpeech(t){return t.replace(/n°/g,'numéro').replace(/\bkVA\b/g,'kilovoltampères').replace(/\bMVA\b/g,'mégavoltampères').replace(/\bkV\b/g,'kilovolts').replace(/(\d)\s?V\b/g,'$1 volts').replace(/(\d)\s?A\b/g,'$1 ampères')
   .replace(/MALT-CC/g,'malte C C').replace(/\bMALT\b/g,'malte').replace(/\b([A-Z]{2,4})(\d+)?\b/g,(m,l,d)=>['ACS','USV'].includes(l)&&!d?l.split('').join(' '):l.split('').join(' ')+(d?' '+d:''))
   .replace(/\b([A-Z])(\d+)\b/g,'$1 $2').replace(/[«»—–]/g,',').replace(/\s+/g,' ')}
-const DAR={accord:['nakhdo l-accord dyal chef w nwaqfo l-machine','ناخدو لاكور ديال الشّاف و نوقّفو المَشين'],ouvrir:['n7ello','نحلّو'],ouvrir_c:['n7ello w n7etto cadenas w plaque','نحلّو و نحطّو الكادنا و البلاك'],
- fermer:['nseddo','نسدّو'],fermer_r:['nseddo w n7iydo cadenas w plaque','نسدّو و نحيّدو الكادنا و البلاك'],condamner:['n7etto cadenas w plaque 3la','نحطّو الكادنا و البلاك على'],cmd:['nbloquiw la commande dyal','نبلوكيو لاكوموند ديال'],
- cmd_r:['nrj3o la commande dyal','نرجعو لاكوموند ديال'],controler:['nt2akdo belli m7loul','نتأكدو بلّي محلول'],debrancher:['nfeslo connecteur','نفصلو الكونيكتور'],fus:['n7iydo les fusibles','نحيّدو الفيزيبل'],
- identifier:['nt2akdo m3a CT mn','نتأكدو مع سي تي من'],attendre:['ntsnaw tafriigh dyal condensateurs','نتسناو تفريغ ديال الكوندونساتور'],vat:['ndiro VAT bach nt2akdo ma kayench tension f','نديرو في آ تي باش نتأكدو ماكاينش التونسيون ف'],
- malt:['nseddo MALT w n7etto cadenas','نسدّو المالت و نحطّو الكادنا'],maltcc:['n7etto MALT CC 3la','نحطّو المالت سي سي على'],ouvrir_r:['n7ello MALT w n7iydo cadenas','نحلّو المالت و نحيّدو الكادنا'],bloquer:['nbloquiw l-arbre dyal','نبلوكيو لاربر ديال'],
- cc_tc:['ndiro court-circuit l secondaires dyal','نديرو كور سيركوي للسوكوندير ديال'],separer:['nfeslo','نفصلو'],arreter:['ntfiw w nfeslo batterie dyal','نطفيو و نفصلو الباتري ديال'],vanne:['nseddo vanne d air w npurgiw','نسدّو لافان دير و نبورجيو'],
- vanne_r:['n7ello vanne d air','نحلّو لافان دير'],eteint:['nt2akdo belli kolchi tfa f','نتأكدو بلّي كلشي طفا ف'],couper_src:['nt2akdo belli m9tou3 mn l-alimentation dyalo','نتأكدو بلّي مقطوع من لاليمونتاسيون ديالو'],
- essai:['njerbo démarrage w arrêt d urgence','نجرّبو الديماراج و لاريه دورجونس'],report:['ndiro report de charge 3la','نديرو روبور دو شارج على'],verrouiller:['nseddo w nverrouilliw','نسدّو و نفيرويو'],
- baliser:['nbalisiw zone','نباليزيو الزون'],ecran:['n7etto écran isolant 9dam','نحطّو ليكران إيزولون قدّام'],act:['n3mro ACT w n3tiw les jetons','نعمّرو آ سي تي و نعطيو الجيتون'],at:['n3tiw autorisation de travail w les jetons','نعطيو أوتوريزاسيون دو ترافاي و الجيتون'],
- avis:['nakhdo avis de fin de travail mn CT','ناخدو لافي دو فان دو ترافاي من سي تي'],jetons_r:['njm3o les jetons w nt2akdo menhom kamlin','نجمعو الجيتون و نتأكدو منهم كاملين'],act_r:['nrj3o ACT w nsignew','نرجعو آ سي تي و نسينيو'],
- info:['n3elmo chef w nakhdo l-accord bach nrj3o tension','نعلمو الشّاف و ناخدو لاكور باش نرجعو التونسيون'],remettre:['nrj3o l-ouvrage l-exploitation','نرجعو لوفراج للإكسبلواتاسيون'],surveillant:['n3iyno surveillant de sécurité','نعيّنو سورفايون دو سيكوريتي'],ouvrir_fus:['n7ello w n7iydo fusibles BT','نحلّو و نحيّدو الفيزيبل بي تي']};
-function arId(id){return id.replace(/[A-Z]/g,c=>' '+(LET[c]||c)+' ').replace(/\s+/g,' ').trim()}
-function darija(s){const d=DAR[s.a]||['',''];const id=s.d==='*'||!s.d?'':s.d;return {txt:d[0]+(id?' '+id:''),ar:d[1]+(id?' '+arId(id):'')}}
+function darija(s){return {txt:'',ar:''}}
 let WV=[];function loadV(){try{WV=speechSynthesis.getVoices()}catch(e){WV=[]}}try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
 function pickWeb(lang){const L=WV.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(VOICE.name){const v=L.find(v=>v.name===VOICE.name);if(v)return v}
   const F=/mouna|salma|zariyah|hoda|amany|laila|layla|fatima|rana|sana|iman|noura|reem|amina|denise|eloise|vivienne|brigitte|hortense|julie|celeste|coralie|am[ée]lie|audrey|google fran|female|femme/i,M=/henri|paul|jamal|hamed|thomas|claude|daniel|r[ée]my|maged|shakir|\bmale\b/i,nat=v=>/natural|online|neural|premium|enhanced/i.test(v.name)?1:0;
@@ -327,10 +314,10 @@ function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}try{TTS&&TTS.stop()}
 function voicePick(){
   const SX=window.SEWSV?SEWSV.sex():'f',ok=window.SEWSV&&SEWSV.ok();
   modal(`<h2>Voix de l’assistante</h2>
-   <label>Langue<select id="vl"><option value="fr">Français</option><option value="dar">Darija (noms des organes en français)</option><option value="off">Muet (texte seulement)</option></select></label>
+   <label>Langue<select id="vl"><option value="fr">Français</option><option value="off">Muet (texte seulement)</option></select></label>
    <label>Voix Google français<select id="vx"><option value="f">♀ Femme</option><option value="m">♂ Homme</option></select></label>
    <p class="mut">${ok?'Voix utilisée : '+esc(SEWSV.label()):'La voix « Google français » n’existe pas dans ce navigateur : ouvrez le site dans Google Chrome (PC ou Android).'}</p>
-   <div class="row"><button class="b2" onclick="saveVoice();speak('Bonjour, je suis votre assistante de consignation.','Salam, ana l’assistante dialek f la consignation.')">Tester</button><button class="b1" onclick="saveVoice();closeModal()">Enregistrer</button></div>`);
+   <div class="row"><button class="b2" onclick="saveVoice();speak('Bonjour, je suis votre assistante de consignation.')">Tester</button><button class="b1" onclick="saveVoice();closeModal()">Enregistrer</button></div>`);
   $('#vl').value=VOICE.lang;$('#vx').value=SX;
 }
 function saveVoice(){VOICE.lang=$('#vl').value;if(window.SEWSV)SEWSV.set($('#vx').value);LS.set('voice2',VOICE)}
@@ -360,7 +347,7 @@ async function helpOne(){
   if(!$('#modal').hidden)closeModal();
   const s=EX.steps[ST.cur],dz=darija(s);
   const sp=speak(s.t+'. '+s.w,dz.txt);
-  note('info',(VOICE.lang==='dar'?'🗣 '+dz.txt+' — ':'Assistant : ')+s.t);
+  note('info','Assistante : '+s.t);
   if(s.d==='*'){await moveTo($('#g-'+s.a));if(STOP)return false;tryAct('*',s.a)}
   else{await moveTo($('#hs-'+s.d));if(STOP)return false;openMenu(s.d);await sleep(400);const b=$(`#sheet .abtn[data-a="${s.a}"]`);await moveTo(b);if(STOP)return false;b.click()}
   if(DOCS.includes(s.a)){await sleep(500);await fillDoc(s.a)}
