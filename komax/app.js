@@ -294,7 +294,7 @@ function openCor(){
 }
 
 /* ====== voix ====== */
-const VOICE=Object.assign({lang:'fr',eng:'claude',name:'',cv:'rounded'},LS.get('voice',{}));
+const VOICE=Object.assign({lang:'dar',eng:'web',name:'',cv:'airy'},LS.get('voice2',{}));
 const LET={A:'آ',B:'بي',C:'سي',D:'دي',E:'أُو',F:'إيف',G:'جي',H:'آش',I:'إي',J:'جي',K:'كا',L:'إيل',M:'إيم',N:'إين',O:'أو',P:'بي',Q:'كي',R:'إير',S:'إيس',T:'تي',U:'يو',V:'في',W:'دوبل في',X:'إيكس',Y:'إيغريك',Z:'زيد'};
 function frSpeech(t){return t.replace(/n°/g,'numéro').replace(/\bkVA\b/g,'kilovoltampères').replace(/\bMVA\b/g,'mégavoltampères').replace(/\bkV\b/g,'kilovolts').replace(/(\d)\s?V\b/g,'$1 volts').replace(/(\d)\s?A\b/g,'$1 ampères')
   .replace(/MALT-CC/g,'malte C C').replace(/\bMALT\b/g,'malte').replace(/\b([A-Z]{2,4})(\d+)?\b/g,(m,l,d)=>['ACS','USV'].includes(l)&&!d?l.split('').join(' '):l.split('').join(' ')+(d?' '+d:''))
@@ -314,11 +314,14 @@ function arId(id){return id.replace(/[A-Z]/g,c=>' '+(LET[c]||c)+' ').replace(/\s
 function darija(s){const d=DAR[s.a]||['',''];const id=s.d==='*'||!s.d?'':s.d;return {txt:d[0]+(id?' '+id:''),ar:d[1]+(id?' '+arId(id):'')}}
 let WV=[];function loadV(){try{WV=speechSynthesis.getVoices()}catch(e){WV=[]}}try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
 function pickWeb(lang){const L=WV.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(VOICE.name){const v=L.find(v=>v.name===VOICE.name);if(v)return v}
-  return L.find(v=>/henri|paul|jamal|hamed|male|homme|thomas|claude|daniel/i.test(v.name)&&!/female|hortense|julie|denise|amelie/i.test(v.name))||L[0]||null}
-function webSpeak(text,lang){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);const v=pickWeb(lang);if(v)u.voice=v;u.lang=v?v.lang:(lang==='ar'?'ar-MA':'fr-FR');u.rate=1;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,Math.min(30000,text.length*110+2000))}catch(e){res()}})}
+  const F=/mouna|salma|zariyah|hoda|amany|laila|layla|fatima|rana|sana|iman|noura|reem|amina|denise|eloise|vivienne|brigitte|hortense|julie|celeste|coralie|am[ée]lie|audrey|google fran|female|femme/i,M=/henri|paul|jamal|hamed|thomas|claude|daniel|r[ée]my|maged|shakir|\bmale\b/i,nat=v=>/natural|online|neural|premium|enhanced/i.test(v.name)?1:0;
+  return L.slice().sort((a,b)=>((F.test(b.name)?4:0)+nat(b)*2-(M.test(b.name)?5:0))-((F.test(a.name)?4:0)+nat(a)*2-(M.test(a.name)?5:0)))[0]||null}
+function webSpeak(text,lang){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);const v=pickWeb(lang);if(v)u.voice=v;u.lang=v?v.lang:(lang==='ar'?'ar-MA':'fr-FR');u.rate=v&&/natural|online|neural/i.test(v.name)?1:0.95;u.pitch=1.05;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,Math.min(30000,text.length*110+2000))}catch(e){res()}})}
 async function speak(fr,dar){
   if(VOICE.lang==='off')return;
-  const isAr=VOICE.lang==='dar'&&dar, text=isAr?dar:frSpeech(fr), lang=isAr?'ar':'fr';
+  let isAr=VOICE.lang==='dar'&&dar;
+  if(isAr&&!pickWeb('ar')&&!(window.claude&&window.claude.use)){if(!speak.w){speak.w=1;note('info','Aucune voix arabe dans ce navigateur : ouvrez le site dans Microsoft Edge pour la voix Darija (Mouna). En attendant, l’assistante parle en français.');}isAr=false;}
+  const text=isAr?dar:frSpeech(fr), lang=isAr?'ar':'fr';
   if(VOICE.eng==='claude'&&!(isAr&&pickWeb('ar'))){
     try{if(TTS===null){const c=window.claude;TTS=c&&c.use?await Promise.race([c.use('tts'),sleep(4000).then(()=>undefined)]):undefined;if(TTS===undefined)TTS=null;else TTS=TTS||false}}catch(e){TTS=false}
     if(TTS){try{await Promise.race([TTS.speak(text,{voice:VOICE.cv,language:lang,rate:1}),sleep(Math.min(40000,text.length*120+3000))]);return}catch(e){}}
@@ -328,16 +331,16 @@ async function speak(fr,dar){
 function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}try{TTS&&TTS.stop()}catch(e){}}
 function voicePick(){
   loadV();const fr=WV.filter(v=>/^fr/i.test(v.lang)),ar=WV.filter(v=>/^ar/i.test(v.lang));
-  modal(`<h2>Voix de l’assistant</h2>
+  modal(`<h2>Voix de l’assistante</h2>
    <label>Langue<select id="vl"><option value="fr">Français</option><option value="dar">Darija marocaine (termes techniques en français)</option><option value="off">Muet (texte seulement)</option></select></label>
    <label>Moteur<select id="ve"><option value="claude">Voix Claude</option><option value="web">Voix du navigateur</option></select></label>
    <label>Voix Claude<select id="vc">${['rounded','buttery','glassy','airy'].map(v=>`<option>${v}</option>`).join('')}</select></label>
-   <label>Voix du navigateur<select id="vn"><option value="">Automatique (voix masculine si disponible)</option>${fr.concat(ar).map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
-   <p class="mut">${ar.length?'Voix arabe disponible : la Darija sera lue par le navigateur.':'Aucune voix arabe dans ce navigateur : la Darija sera lue par la voix Claude, ou ouvrez la page dans Microsoft Edge (voix Jamal / Hamed).'}</p>
-   <div class="row"><button class="b2" onclick="saveVoice();speak('Bonjour, je suis votre assistant de consignation.','مرحبا، أنا المساعد ديالك ف الكونسينياسيون.')">Tester</button><button class="b1" onclick="saveVoice();closeModal()">Enregistrer</button></div>`);
+   <label>Voix du navigateur<select id="vn"><option value="">Automatique (voix féminine naturelle si disponible)</option>${fr.concat(ar).map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
+   <p class="mut">${ar.length?'Voix arabe disponible : la Darija sera lue par le navigateur.':'Aucune voix arabe dans ce navigateur : pour la Darija, ouvrez la page dans Microsoft Edge (voix « Mouna Online (Natural) », arabe du Maroc).'}</p>
+   <div class="row"><button class="b2" onclick="saveVoice();speak('Bonjour, je suis votre assistant de consignation.','مرحبا، أنا المساعدة ديالك ف الكونسينياسيون.')">Tester</button><button class="b1" onclick="saveVoice();closeModal()">Enregistrer</button></div>`);
   $('#vl').value=VOICE.lang;$('#ve').value=VOICE.eng;$('#vc').value=VOICE.cv;$('#vn').value=VOICE.name;
 }
-function saveVoice(){VOICE.lang=$('#vl').value;VOICE.eng=$('#ve').value;VOICE.cv=$('#vc').value;VOICE.name=$('#vn').value;LS.set('voice',VOICE)}
+function saveVoice(){VOICE.lang=$('#vl').value;VOICE.eng=$('#ve').value;VOICE.cv=$('#vc').value;VOICE.name=$('#vn').value;LS.set('voice2',VOICE)}
 
 /* ====== assistant ====== */
 let HELP=false, STOP=false;
