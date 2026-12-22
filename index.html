@@ -326,19 +326,16 @@ body.helping #zoom .zh .chips{pointer-events:none}
    <div><label for="lp">Mot de passe</label><input id="lp" type="password" required></div>
    <div class="er" id="lerr"></div><button type="button" class="lk2 hidden" id="lresend" style="align-self:flex-start;margin-top:-8px">✉ Renvoyer l’e-mail d’activation</button>
    <button class="go" type="submit" id="lgo">Se connecter</button>
-   <div class="lnk needapi"><button type="button" class="lk2" onclick="lpane('rform')">Créer un compte</button><button type="button" class="lk2" onclick="lpane('fform')">Mot de passe oublié ?</button></div>
+   <div class="lnk needapi"><button type="button" class="lk2" style="font-weight:700" onclick="lpane('rform')">➕ Créer un compte</button><button type="button" class="lk2" onclick="lpane('fform')">Mot de passe oublié ?</button></div>
    <p class="mut" style="margin:0">Identifiants remis par le formateur, ou compte créé avec votre e-mail professionnel.</p>
   </form>
   <form class="pane hidden" id="rform" autocomplete="off" novalidate>
    <h2 style="font-size:20px">Créer un compte</h2>
    <div class="g2"><div><label for="rn">Nom</label><input id="rn" maxlength="60" autocomplete="family-name" required></div><div><label for="rp">Prénom</label><input id="rp" maxlength="60" autocomplete="given-name" required></div></div>
-   <div><label for="rs">Société</label><input id="rs" maxlength="80" autocomplete="organization" required></div>
    <div><label for="re">E-mail professionnel</label><input id="re" type="email" maxlength="120" autocapitalize="none" spellcheck="false" placeholder="prenom.nom@entreprise.com" required></div>
-   <div><label for="rt">Numéro de téléphone</label><input id="rt" type="tel" maxlength="20" placeholder="06 12 34 56 78" required></div>
    <div class="g2"><div><label for="rw">Mot de passe</label><input id="rw" type="password" maxlength="40" autocomplete="new-password" placeholder="6 caractères minimum" required></div><div><label for="rw2">Confirmation</label><input id="rw2" type="password" maxlength="40" autocomplete="new-password" required></div></div>
-   <label class="chk"><input type="checkbox" id="rcgu"><span>J’ai lu et j’accepte les <b>conditions d’utilisation</b> et la <b>politique de confidentialité</b>. <i class="req">obligatoire</i></span></label>
-   <label class="chk"><input type="checkbox" id="rcom"><span>J’accepte de recevoir des e-mails d’information et commerciaux (formations, nouveautés, offres) de la part de Mr. EL ASRI Yassine. <i class="mut">facultatif</i></span></label>
-   <button type="button" class="b sm" style="align-self:flex-start" onclick="showCgu()">📄 Conditions d’utilisation et confidentialité</button>
+   <label class="chk"><input type="checkbox" id="rcgu"><span>J’ai lu et j’accepte les <b>conditions d’utilisation</b> et les <b>droits d’utilisation</b> du simulateur. <i class="req">obligatoire</i></span></label>
+   <button type="button" class="b sm" style="align-self:flex-start" onclick="showCgu()">📄 Lire les conditions et droits d’utilisation</button>
    <div class="er" id="rerr"></div>
    <button class="go" type="submit" id="rgo">Créer mon compte</button>
    <p class="mut" style="margin:0;font-size:12px">Un lien d’activation sera envoyé à votre e-mail professionnel.</p>
@@ -1357,7 +1354,7 @@ function histCopy(){const t=['Connexion\tCompte\tDéconnexion\tDurée\tExercice\
 function histClear(){if(API&&RH){toast('L’historique en ligne se gère dans la feuille Google Sheets.');return;}if(!HCLR){HCLR=1;showHist();return;}HCLR=0;hSave([]);if(USER&&SID){hStart(USER);}toast('Historique effacé.','ok');showHist();}
 
 /* ---------- enregistrement distant (Google Sheets) ---------- */
-const API=(window.CONSIG_API||'').trim();const RDB=null;let ADMPW='';try{ADMPW=sessionStorage.getItem('consig_adm')||'';}catch(e){}
+const API=(window.CONSIG_API||'https://script.google.com/macros/s/AKfycbxZnUlq25l4_XmzC_UfLNoI8pCx2dNu32dYLNnla1Twaq7UD-DDHpBHZ6PRcfN2VaAq/exec').trim();const RDB=null;let ADMPW='';try{ADMPW=sessionStorage.getItem('consig_adm')||'';}catch(e){}
 function devName(){const u=navigator.userAgent;const os=/Android/i.test(u)?'Android':/iPhone|iPad/i.test(u)?'iPhone/iPad':/Windows/i.test(u)?'Windows':/Mac/i.test(u)?'Mac':/Linux/i.test(u)?'Linux':'Autre';
  const br=/Edg\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Navigateur';return os+' · '+br+(innerWidth<700?' (mobile)':'');}
 function rState(){if(!S)return {};const st=steps(),d=st.filter(x=>x[1]).length;return {scen:scenName(S.scen),prog:st.length?d+' sur '+st.length:'',acc:S.acc,inc:S.inc,err:S.err.size};}
@@ -1414,15 +1411,13 @@ $('#lform').addEventListener('submit',async e=>{e.preventDefault();const u=$('#l
   catch(err){b.disabled=false;msg('lerr','Serveur injoignable. Vérifiez votre connexion Internet et réessayez.');return;}}
  hFail(u);msg('lerr','Identifiant ou mot de passe incorrect.');$('#lp').value='';});
 $('#rform').addEventListener('submit',async e=>{e.preventDefault();
- const d={type:'register',nom:$('#rn').value.trim(),prenom:$('#rp').value.trim(),soc:$('#rs').value.trim(),email:$('#re').value.trim().toLowerCase(),tel:$('#rt').value.trim(),pw:$('#rw').value,li:'',photo:'',cgu:$('#rcgu').checked,com:$('#rcom').checked};
- if(!d.nom||!d.prenom||!d.soc||!d.email||!d.tel)return msg('rerr','Merci de remplir tous les champs.');
+ const d={type:'register',nom:$('#rn').value.trim(),prenom:$('#rp').value.trim(),soc:'',email:$('#re').value.trim().toLowerCase(),tel:'',pw:$('#rw').value,li:'',photo:'',cgu:$('#rcgu').checked,com:false};
+ if(!d.nom||!d.prenom||!d.email||!d.pw)return msg('rerr','Merci de remplir le nom, le prénom, l’e-mail professionnel et le mot de passe.');
  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.email))return msg('rerr','Adresse e-mail invalide.');
  if(!isPro(d.email))return msg('rerr','Merci d’utiliser votre e-mail professionnel (les adresses Gmail, Yahoo, Hotmail, Outlook… ne sont pas acceptées).');
- if((d.tel.match(/\d/g)||[]).length<8||/[^\d+ .()-]/.test(d.tel))return msg('rerr','Numéro de téléphone invalide.');
  if(d.pw.length<6)return msg('rerr','Mot de passe : 6 caractères minimum.');
  if(d.pw!==$('#rw2').value)return msg('rerr','Les deux mots de passe ne sont pas identiques.');
- if(!d.cgu)return msg('rerr','Vous devez accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.');
- if(!d.li)return msg('rerr','Lien LinkedIn invalide : collez l’adresse de votre profil, par exemple https://www.linkedin.com/in/votre-profil');
+ if(!d.cgu)return msg('rerr','Vous devez accepter les conditions d’utilisation et les droits d’utilisation pour créer un compte.');
  const b=$('#rgo');b.disabled=true;msg('rerr','Création du compte…',1);
  try{const r=await apiCall(d);b.disabled=false;
   if(r&&r.ok){$('#rform').reset();setPh('');lpane('lform');$('#lu').value=d.email;msg('lerr','✔ Compte créé ! Un e-mail d’activation a été envoyé à '+d.email+'. Ouvrez-le et cliquez sur « Activer mon compte », puis connectez-vous ici. Pensez à vérifier le dossier spam.',1);return;}
